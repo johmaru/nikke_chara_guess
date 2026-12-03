@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #e9eff5;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f5f9;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-border: #cbd5e1;
+  --color-border-strong: #94a3b8;
+  --color-accent: #c2410c;
+  --color-accent-hover: #9a3412;
+  --color-ring: #ea580c;
+  --color-info: #0369a1;
+  --color-info-bg: #e0f2fe;
+  --color-solved-bg: #dcfce7;
+  --color-solved: #15803d;
+  --color-missed-bg: #fee2e2;
+  --color-missed: #991b1b;
+  --color-danger: #b91c1c;
+
+  --font-sans: "Inter", "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+:root {
+  --header-height: 152px;
+}
+
+html {
+  font-family: var(--font-sans);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  scroll-padding-top: calc(var(--header-height, 152px) + 12px);
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  overflow-anchor: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visually hidden utility (keeps accessibility tree + :focus-within visibility for skip link) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Consistent high-contrast keyboard focus ring */
+:where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* State-aware sticky header */
+#sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  container-type: scroll-state;
+  container-name: sticky-header;
+}
+
+.sticky-header-inner {
+  transition: box-shadow 200ms ease, background-color 200ms ease;
+}
+
+@container sticky-header scroll-state(stuck: top) {
+  .sticky-header-inner {
+    box-shadow: 0 8px 24px -6px rgb(15 23 42 / 0.14);
+    background-color: rgb(255 255 255 / 0.96);
+  }
+}
+
+/* Smooth collapsible bottom row inside header during countdown/playing */
+.left-bottom-row {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.left-bottom-row.is-playing {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.left-bottom-row-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .left-bottom-row {
+    transition: none;
+  }
+}
+
+/* Sliding difficulty active indicator (compositor transform only) */
+.diff-track {
+  position: relative;
+}
+
+.diff-sliding-indicator {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 0.5rem;
+  background-color: var(--color-surface);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.12), inset 0 0 0 1px rgb(234 88 12 / 0.35);
+  pointer-events: none;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diff-sliding-indicator {
+    transition: none;
+  }
+}
+
+/* Answer form shake feedback (motion opt-in only) */
+@keyframes nikke-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+.shake {
+  border-color: var(--color-danger) !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shake {
+    animation: nikke-shake 340ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+}
+
+/* Native <dialog> modal scroll containment & backdrop */
+dialog.nikke-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 24px 48px -12px rgb(15 23 42 / 0.32);
+  max-width: min(92vw, 28rem);
+  width: 100%;
+}
+
+dialog.nikke-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.nikke-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(15 23 42 / 0.58);
+  backdrop-filter: blur(4px);
+}
+
+/* Long text safety inside cards & bubbles */
+.wrap-anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
